@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>快適度チェッカー</title>
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="android-chrome-192x192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="android-chrome-512x512.png">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&family=Nunito:wght@400;600;700;800&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --mint: #f2a5b8;
+    --mint-dark: #d97b93;
+    --mint-light: #fdedf1;
+    --cream: #fffaf3;
+    --ink: #4a4038;
+    --muted: #a89e93;
+    --paw-bg: #fff;
+
+    --great: #6fbf73;
+    --great-bg: #f0f9ef;
+    --great-bd: #cbe8c9;
+    --ok: #e0a83f;
+    --ok-bg: #fef8ec;
+    --ok-bd: #f5dfa8;
+    --bad: #e28a4f;
+    --bad-bg: #fef3ec;
+    --bad-bd: #f6d3b3;
+    --danger: #e2604f;
+    --danger-bg: #fdeeec;
+    --danger-bd: #f5c4bb;
+  }
+
+  body {
+    background: linear-gradient(180deg, #f4faf8 0%, #fdf8f2 100%);
+    color: var(--ink);
+    font-family: 'Nunito', 'Zen Maru Gothic', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 44px 16px 70px;
+  }
+
+  .paw-deco {
+    font-size: 22px;
+    margin-bottom: 4px;
+    opacity: 0.9;
+  }
+
+  h1 {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--ink);
+    margin-bottom: 6px;
+    letter-spacing: 0.02em;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 28px;
+    font-weight: 600;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 28px;
+    padding: 28px 24px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 12px 32px rgba(242, 165, 184, 0.18), 0 2px 8px rgba(0,0,0,0.03);
+  }
+
+  .sec-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--mint-dark);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 22px; }
+
+  .field label {
+    display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 700;
+  }
+
+  .input-wrap { position: relative; }
+  .input-wrap input[type=number] {
+    width: 100%;
+    background: var(--mint-light);
+    border: 2px solid transparent;
+    border-radius: 18px;
+    color: var(--ink);
+    font-family: 'Nunito', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    padding: 13px 38px 13px 16px;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+    -moz-appearance: textfield;
+  }
+  .input-wrap input[type=number]::-webkit-outer-spin-button,
+  .input-wrap input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .input-wrap input[type=number]:focus { border-color: var(--mint); background: #fff; }
+  .unit { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--mint-dark); font-weight: 700; pointer-events: none; }
+
+  input[type=range] {
+    -webkit-appearance: none; width: 100%; height: 5px;
+    background: var(--mint-light); border-radius: 3px; outline: none; cursor: pointer; margin-top: 10px;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+    background: var(--mint); cursor: pointer; box-shadow: 0 2px 6px rgba(242,165,184,0.5);
+    border: 2px solid #fff;
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 18px; height: 18px; border-radius: 50%; background: var(--mint); cursor: pointer;
+    border: 2px solid #fff; box-shadow: 0 2px 6px rgba(242,165,184,0.5);
+  }
+
+  /* 不快指数 */
+  .di-block {
+    background: linear-gradient(135deg, var(--mint-light), #eef8f6);
+    border-radius: 20px;
+    padding: 16px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+    position: relative;
+    overflow: hidden;
+  }
+  .di-block::after {
+    content: '🐾';
+    position: absolute;
+    right: -6px;
+    bottom: -10px;
+    font-size: 46px;
+    opacity: 0.12;
+    transform: rotate(-12deg);
+  }
+  .di-block .lbl { font-size: 12px; color: var(--mint-dark); font-weight: 800; }
+  .di-block .val { font-family: 'Zen Maru Gothic', sans-serif; font-size: 30px; font-weight: 900; color: var(--mint-dark); }
+  .di-block .desc { font-size: 12px; color: var(--ink); margin-top: 1px; text-align: right; font-weight: 700; }
+
+  /* チェックボタン */
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 22px; }
+
+  .chk-btn {
+    display: flex; align-items: center; gap: 9px;
+    padding: 12px 14px; border: 2px solid #eee6da; border-radius: 18px;
+    background: var(--cream); cursor: pointer; transition: all 0.18s;
+    font-size: 14px; font-weight: 700; color: var(--ink);
+    user-select: none; -webkit-user-select: none;
+  }
+  .chk-btn:hover { border-color: #d9ece7; transform: translateY(-1px); }
+  .chk-btn.on {
+    background: var(--mint-light);
+    border-color: var(--mint);
+    color: var(--mint-dark);
+    box-shadow: 0 3px 10px rgba(242,165,184,0.22);
+  }
+
+  .chk-box {
+    width: 20px; height: 20px; border: 2px solid #ddd0c0; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    transition: all 0.18s; background: #fff;
+  }
+  .chk-btn.on .chk-box { background: var(--mint); border-color: var(--mint); }
+  .chk-check { display: none; }
+  .chk-btn.on .chk-check { display: block; }
+
+  .chk-emoji { font-size: 18px; }
+
+  .divider {
+    height: 2px;
+    background: repeating-linear-gradient(90deg, #eee6da 0 6px, transparent 6px 12px);
+    margin: 4px 0 16px;
+  }
+
+  .results { display: flex; flex-direction: column; gap: 10px; }
+
+  .r-row {
+    border-radius: 18px; padding: 14px 16px;
+    display: flex; align-items: flex-start; gap: 11px; border: 2px solid transparent;
+  }
+  .r-row.great  { background: var(--great-bg);  border-color: var(--great-bd); }
+  .r-row.ok     { background: var(--ok-bg);     border-color: var(--ok-bd); }
+  .r-row.bad    { background: var(--bad-bg);    border-color: var(--bad-bd); }
+  .r-row.danger { background: var(--danger-bg); border-color: var(--danger-bd); }
+
+  .r-icon {
+    font-size: 22px; flex-shrink: 0; margin-top: 1px;
+    width: 36px; height: 36px; border-radius: 50%;
+    background: rgba(255,255,255,0.7);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .r-body { flex: 1; padding-top: 2px; }
+  .r-who  { font-size: 11px; color: var(--muted); margin-bottom: 2px; font-weight: 700; }
+  .r-verdict { font-family: 'Zen Maru Gothic', sans-serif; font-size: 15px; font-weight: 900; }
+  .r-row.great  .r-verdict { color: #3f8f45; }
+  .r-row.ok     .r-verdict { color: #b8862a; }
+  .r-row.bad    .r-verdict { color: #c06a34; }
+  .r-row.danger .r-verdict { color: #c74936; }
+  .r-detail { font-size: 11px; color: var(--ink); margin-top: 3px; line-height: 1.5; opacity: 0.75; font-weight: 600; }
+
+  .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 16px 0; font-weight: 700; }
+
+  footer {
+    margin-top: 22px; font-size: 11px; color: var(--muted);
+    text-align: center; line-height: 1.9; font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<div class="paw-deco">🐾</div>
+<h1>快適度チェッカー</h1>
+<p class="subtitle">室温と湿度を入れて、みんなの快適度をチェック</p>
+
+<div class="card">
+  <div class="sec-label">🌡️ 環境</div>
+  <div class="inputs">
+    <div class="field">
+      <label>室温</label>
+      <div class="input-wrap">
+        <input type="number" id="temp" value="24" min="0" max="50" step="0.1">
+        <span class="unit">°C</span>
+      </div>
+      <input type="range" id="tempSlider" min="0" max="50" step="0.5" value="24">
+    </div>
+    <div class="field">
+      <label>湿度</label>
+      <div class="input-wrap">
+        <input type="number" id="hum" value="55" min="0" max="100" step="1">
+        <span class="unit">%</span>
+      </div>
+      <input type="range" id="humSlider" min="0" max="100" step="1" value="55">
+    </div>
+  </div>
+
+  <div class="di-block">
+    <div><div class="lbl">不快指数</div></div>
+    <div style="text-align:right; position: relative; z-index: 1;">
+      <div class="val" id="diVal">—</div>
+      <div class="desc" id="diDesc"></div>
+    </div>
+  </div>
+
+  <div class="sec-label">🐈 対象を選ぶ</div>
+  <div class="checks" id="checks">
+    <div class="chk-btn on" data-id="human">
+      <div class="chk-box"><svg class="chk-check" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L4 7L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <span class="chk-emoji">🧑</span><span>人間</span>
+    </div>
+    <div class="chk-btn on" data-id="kitten">
+      <div class="chk-box"><svg class="chk-check" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L4 7L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <span class="chk-emoji">🐣</span><span>子猫</span>
+    </div>
+    <div class="chk-btn on" data-id="cat">
+      <div class="chk-box"><svg class="chk-check" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L4 7L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <span class="chk-emoji">🐱</span><span>成猫</span>
+    </div>
+    <div class="chk-btn on" data-id="senior">
+      <div class="chk-box"><svg class="chk-check" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L4 7L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <span class="chk-emoji">🐾</span><span>老猫</span>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="results" id="results"></div>
+</div>
+
+<footer>
+  不快指数 = 0.81×T + 0.01×H×(0.99×T − 14.99) + 46.3<br>
+  猫の快適範囲は一般的な目安です。個体差があります。
+</footer>
+
+<script>
+  const checked = new Set(['human','kitten','cat','senior']);
+
+  document.querySelectorAll('.chk-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const id = this.dataset.id;
+      if (checked.has(id)) { checked.delete(id); this.classList.remove('on'); }
+      else { checked.add(id); this.classList.add('on'); }
+      render();
+    });
+  });
+
+  const tempIn = document.getElementById('temp');
+  const humIn  = document.getElementById('hum');
+  const tempSl = document.getElementById('tempSlider');
+  const humSl  = document.getElementById('humSlider');
+
+  tempIn.addEventListener('input', () => { tempSl.value = tempIn.value; render(); });
+  humIn.addEventListener('input',  () => { humSl.value  = humIn.value;  render(); });
+  tempSl.addEventListener('input', () => { tempIn.value = tempSl.value; render(); });
+  humSl.addEventListener('input',  () => { humIn.value  = humSl.value;  render(); });
+
+  function calcDI(t, h) { return 0.81*t + 0.01*h*(0.99*t - 14.99) + 46.3; }
+
+  function diLabel(di) {
+    if (di < 60) return '涼しい';
+    if (di < 65) return '快適（やや涼しめ）';
+    if (di < 70) return '快適';
+    if (di < 75) return 'やや不快と感じる人もいる';
+    if (di < 80) return '大半が不快に感じる';
+    if (di < 85) return 'かなり不快・熱中症注意';
+    return '非常に危険';
+  }
+
+  function judgeHuman(di) {
+    if (di < 60) return { cls:'great', verdict:'快適（涼しい）', detail:'不快指数 '+di.toFixed(1) };
+    if (di < 70) return { cls:'great', verdict:'快適',           detail:'不快指数 '+di.toFixed(1) };
+    if (di < 75) return { cls:'ok',    verdict:'やや不快',       detail:'不快指数 '+di.toFixed(1) };
+    if (di < 80) return { cls:'bad',   verdict:'不快',           detail:'不快指数 '+di.toFixed(1) };
+    if (di < 85) return { cls:'bad',   verdict:'かなり不快',     detail:'不快指数 '+di.toFixed(1)+'・熱中症注意' };
+    return             { cls:'danger', verdict:'非常に危険',     detail:'不快指数 '+di.toFixed(1)+'・熱中症リスク高' };
+  }
+
+  function judgeCat(t, h, type) {
+    const cfg = {
+      kitten: { tMin:26, tMax:29, hMin:50, hMax:60, dHigh:32, dLow:20 },
+      cat:    { tMin:24, tMax:28, hMin:50, hMax:60, dHigh:32, dLow:18 },
+      senior: { tMin:26, tMax:29, hMin:50, hMax:60, dHigh:31, dLow:22 },
+    }[type];
+
+    if (t > cfg.dHigh) return { cls:'danger', verdict:'暑すぎ・危険', detail:'室温 '+t+'°C は危険域（目安 '+cfg.tMin+'〜'+cfg.tMax+'°C）' };
+    if (t < cfg.dLow)  return { cls:'danger', verdict:'寒すぎ・危険', detail:'室温 '+t+'°C は低すぎ（目安 '+cfg.tMin+'〜'+cfg.tMax+'°C）' };
+
+    const tOk = t >= cfg.tMin && t <= cfg.tMax;
+    const hOk = h >= cfg.hMin && h <= cfg.hMax;
+    let issues = [];
+    if (t < cfg.tMin) issues.push('室温やや低め（目安 '+cfg.tMin+'〜'+cfg.tMax+'°C）');
+    if (t > cfg.tMax) issues.push('室温やや高め（目安 '+cfg.tMin+'〜'+cfg.tMax+'°C）');
+    if (h < cfg.hMin) issues.push('やや乾燥気味（目安 '+cfg.hMin+'〜'+cfg.hMax+'%）');
+    if (h > cfg.hMax) issues.push('やや湿度高め（目安 '+cfg.hMin+'〜'+cfg.hMax+'%）');
+    const detail = issues.length ? issues.join(' / ') : '温度・湿度ともに最適範囲';
+
+    if (tOk && hOk)  return { cls:'great', verdict:'快適 ✓', detail };
+    if (tOk || hOk)  return { cls:'ok',    verdict:'ほぼ快適', detail };
+    return                   { cls:'bad',   verdict:'やや不快', detail };
+  }
+
+  const SUBJECTS = [
+    { id:'human',  emoji:'🧑', label:'人間' },
+    { id:'kitten', emoji:'🐣', label:'子猫' },
+    { id:'cat',    emoji:'🐱', label:'成猫' },
+    { id:'senior', emoji:'🐾', label:'老猫（シニア）' },
+  ];
+
+  function render() {
+    const t = parseFloat(tempIn.value);
+    const h = parseFloat(humIn.value);
+    if (isNaN(t) || isNaN(h)) return;
+
+    const di = calcDI(t, h);
+    document.getElementById('diVal').textContent  = di.toFixed(1);
+    document.getElementById('diDesc').textContent = diLabel(di);
+
+    const el = document.getElementById('results');
+    el.innerHTML = '';
+
+    const visible = SUBJECTS.filter(s => checked.has(s.id));
+    if (!visible.length) {
+      el.innerHTML = '<div class="empty">🐾 対象を1つ以上選んでね</div>';
+      return;
+    }
+
+    visible.forEach(s => {
+      const j = s.id === 'human' ? judgeHuman(di) : judgeCat(t, h, s.id);
+      const row = document.createElement('div');
+      row.className = 'r-row ' + j.cls;
+      row.innerHTML =
+        '<div class="r-icon">'+s.emoji+'</div>'+
+        '<div class="r-body">'+
+          '<div class="r-who">'+s.label+'</div>'+
+          '<div class="r-verdict">'+j.verdict+'</div>'+
+          '<div class="r-detail">'+j.detail+'</div>'+
+        '</div>';
+      el.appendChild(row);
+    });
+  }
+
+  render();
+</script>
+</body>
+</html>
